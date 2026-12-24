@@ -126,12 +126,4 @@ Define the supplier capability matrix **before** writing supplier stories. It ex
 - [Booking states and failure paths](artifacts/booking-states.md)
 - [Sample backlog](artifacts/backlog-sample.csv)
 
----
-
-<div dir="rtl">
-
-**الملخص:** كل شركة طيران بتنفذ نفس الرحلة بطريقة مختلفة. الشغل هنا عن إزاي نخلي الـ agent يشوف منتج واحد، وإزاي backlog من 516 item يتحول لهيكل من 4 مستويات يجاوب على سؤال "فاضل إيه عشان نطلع live؟".
-
-</div>
-
 **Abdelrahman Elfarsy** · [GitHub](https://github.com/Elfarsy) · [LinkedIn](https://www.linkedin.com/in/elfarsyy/)

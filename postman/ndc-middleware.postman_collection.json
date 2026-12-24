@@ -1,0 +1,1253 @@
+{
+  "info": {
+    "name": "NDC Middleware (Dummy API)",
+    "description": "Portfolio example by Abdelrahman Elfarsy. An invented API with invented data. It is not a real supplier or employer API, and the base URL does not point to a live service.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "offerId",
+      "value": "OFFER-DEMO-1"
+    },
+    {
+      "key": "orderId",
+      "value": "ORDER-DEMO-1"
+    },
+    {
+      "key": "idempotencyKey",
+      "value": "demo-key-001"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Shop",
+      "item": [
+        {
+          "name": "Search flights",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Success status', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const body = pm.response.json();",
+                  "pm.test('Every offer has a total and an expiry', () => body.offers.forEach(o => { pm.expect(o.total.amount).to.be.above(0); pm.expect(o.expiresAt).to.be.a('string'); }));",
+                  "if (body.offers.length) pm.collectionVariables.set('offerId', body.offers[0].offerId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Returns normalized offers from every connected supplier. One failing supplier never fails the whole search.\n\nRelated NDC message: AirShopping",
+            "url": {
+              "raw": "{{baseUrl}}/v1/shopping/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "shopping",
+                "search"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tripType\": \"ONE_WAY\",\n  \"origin\": \"AAA\",\n  \"destination\": \"BBB\",\n  \"departureDate\": \"2030-03-10\",\n  \"passengers\": [\n    {\n      \"id\": \"PAX1\",\n      \"type\": \"ADT\"\n    },\n    {\n      \"id\": \"PAX2\",\n      \"type\": \"ADT\"\n    },\n    {\n      \"id\": \"PAX3\",\n      \"type\": \"CHD\"\n    }\n  ],\n  \"currency\": \"USD\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Offers found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Returns normalized offers from every connected supplier. One failing supplier never fails the whole search.\n\nRelated NDC message: AirShopping",
+                "url": {
+                  "raw": "{{baseUrl}}/v1/shopping/search",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "shopping",
+                    "search"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tripType\": \"ONE_WAY\",\n  \"origin\": \"AAA\",\n  \"destination\": \"BBB\",\n  \"departureDate\": \"2030-03-10\",\n  \"passengers\": [\n    {\n      \"id\": \"PAX1\",\n      \"type\": \"ADT\"\n    },\n    {\n      \"id\": \"PAX2\",\n      \"type\": \"ADT\"\n    },\n    {\n      \"id\": \"PAX3\",\n      \"type\": \"CHD\"\n    }\n  ],\n  \"currency\": \"USD\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"searchId\": \"SEARCH-DEMO-1\",\n  \"offers\": [\n    {\n      \"offerId\": \"OFFER-DEMO-1\",\n      \"supplier\": \"DEMO_AIR\",\n      \"total\": {\n        \"amount\": 450,\n        \"currency\": \"USD\"\n      },\n      \"expiresAt\": \"2030-01-01T10:20:00Z\",\n      \"segments\": [\n        {\n          \"id\": \"SEG1\",\n          \"marketingCarrier\": \"XX\",\n          \"flightNumber\": \"101\",\n          \"origin\": \"AAA\",\n          \"destination\": \"BBB\",\n          \"departure\": \"2030-03-10T09:00:00Z\",\n          \"arrival\": \"2030-03-10T12:30:00Z\"\n        }\n      ],\n      \"fareRules\": {\n        \"refundable\": false,\n        \"changeFee\": {\n          \"amount\": 40,\n          \"currency\": \"USD\"\n        },\n        \"cancelFee\": {\n          \"amount\": 60,\n          \"currency\": \"USD\"\n        }\n      },\n      \"capabilities\": {\n        \"hold\": true,\n        \"void\": true,\n        \"partialCancel\": true\n      }\n    }\n  ],\n  \"supplierWarnings\": []\n}"
+            },
+            {
+              "name": "One supplier failed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Returns normalized offers from every connected supplier. One failing supplier never fails the whole search.\n\nRelated NDC message: AirShopping",
+                "url": {
+                  "raw": "{{baseUrl}}/v1/shopping/search",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "shopping",
+                    "search"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tripType\": \"ONE_WAY\",\n  \"origin\": \"AAA\",\n  \"destination\": \"BBB\",\n  \"departureDate\": \"2030-03-10\",\n  \"passengers\": [\n    {\n      \"id\": \"PAX1\",\n      \"type\": \"ADT\"\n    },\n    {\n      \"id\": \"PAX2\",\n      \"type\": \"ADT\"\n    },\n    {\n      \"id\": \"PAX3\",\n      \"type\": \"CHD\"\n    }\n  ],\n  \"currency\": \"USD\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"searchId\": \"SEARCH-DEMO-2\",\n  \"offers\": [\n    {\n      \"offerId\": \"OFFER-DEMO-1\",\n      \"supplier\": \"DEMO_AIR\",\n      \"total\": {\n        \"amount\": 450,\n        \"currency\": \"USD\"\n      },\n      \"expiresAt\": \"2030-01-01T10:20:00Z\",\n      \"segments\": [\n        {\n          \"id\": \"SEG1\",\n          \"marketingCarrier\": \"XX\",\n          \"flightNumber\": \"101\",\n          \"origin\": \"AAA\",\n          \"destination\": \"BBB\",\n          \"departure\": \"2030-03-10T09:00:00Z\",\n          \"arrival\": \"2030-03-10T12:30:00Z\"\n        }\n      ],\n      \"fareRules\": {\n        \"refundable\": false,\n        \"changeFee\": {\n          \"amount\": 40,\n          \"currency\": \"USD\"\n        },\n        \"cancelFee\": {\n          \"amount\": 60,\n          \"currency\": \"USD\"\n        }\n      },\n      \"capabilities\": {\n        \"hold\": true,\n        \"void\": true,\n        \"partialCancel\": true\n      }\n    }\n  ],\n  \"supplierWarnings\": [\n    {\n      \"supplier\": \"DEMO_AIR_2\",\n      \"code\": \"SUPPLIER_TIMEOUT\",\n      \"message\": \"Results from one airline are missing.\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "Invalid date",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Returns normalized offers from every connected supplier. One failing supplier never fails the whole search.\n\nRelated NDC message: AirShopping",
+                "url": {
+                  "raw": "{{baseUrl}}/v1/shopping/search",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "shopping",
+                    "search"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tripType\": \"ONE_WAY\",\n  \"origin\": \"AAA\",\n  \"destination\": \"BBB\",\n  \"departureDate\": \"2030-03-10\",\n  \"passengers\": [\n    {\n      \"id\": \"PAX1\",\n      \"type\": \"ADT\"\n    },\n    {\n      \"id\": \"PAX2\",\n      \"type\": \"ADT\"\n    },\n    {\n      \"id\": \"PAX3\",\n      \"type\": \"CHD\"\n    }\n  ],\n  \"currency\": \"USD\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"INVALID_DATE\",\n    \"message\": \"The departure date is in the past.\",\n    \"agentAction\": \"Choose a future date.\",\n    \"retryable\": false,\n    \"correlationId\": \"demo-corr-001\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Price",
+      "item": [
+        {
+          "name": "Confirm price",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Success status', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const body = pm.response.json();",
+                  "pm.test('A price change always includes the difference', () => { if (body.priceChanged) pm.expect(body.difference.amount).to.not.equal(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Confirms the price before booking. A changed total must be accepted by the agent.\n\nRelated NDC message: OfferPrice",
+            "url": {
+              "raw": "{{baseUrl}}/v1/offers/{{offerId}}/price",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "offers",
+                "{{offerId}}",
+                "price"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"passengers\": [\n    {\n      \"id\": \"PAX1\",\n      \"type\": \"ADT\"\n    },\n    {\n      \"id\": \"PAX2\",\n      \"type\": \"ADT\"\n    },\n    {\n      \"id\": \"PAX3\",\n      \"type\": \"CHD\"\n    }\n  ],\n  \"previousTotal\": {\n    \"amount\": 450,\n    \"currency\": \"USD\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Price unchanged",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Confirms the price before booking. A changed total must be accepted by the agent.\n\nRelated NDC message: OfferPrice",
+                "url": {
+                  "raw": "{{baseUrl}}/v1/offers/{{offerId}}/price",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "offers",
+                    "{{offerId}}",
+                    "price"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"passengers\": [\n    {\n      \"id\": \"PAX1\",\n      \"type\": \"ADT\"\n    },\n    {\n      \"id\": \"PAX2\",\n      \"type\": \"ADT\"\n    },\n    {\n      \"id\": \"PAX3\",\n      \"type\": \"CHD\"\n    }\n  ],\n  \"previousTotal\": {\n    \"amount\": 450,\n    \"currency\": \"USD\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"priceChanged\": false,\n  \"offer\": {\n    \"offerId\": \"OFFER-DEMO-1\",\n    \"supplier\": \"DEMO_AIR\",\n    \"total\": {\n      \"amount\": 450,\n      \"currency\": \"USD\"\n    },\n    \"expiresAt\": \"2030-01-01T10:20:00Z\",\n    \"segments\": [\n      {\n        \"id\": \"SEG1\",\n        \"marketingCarrier\": \"XX\",\n        \"flightNumber\": \"101\",\n        \"origin\": \"AAA\",\n        \"destination\": \"BBB\",\n        \"departure\": \"2030-03-10T09:00:00Z\",\n        \"arrival\": \"2030-03-10T12:30:00Z\"\n      }\n    ],\n    \"fareRules\": {\n      \"refundable\": false,\n      \"changeFee\": {\n        \"amount\": 40,\n        \"currency\": \"USD\"\n      },\n      \"cancelFee\": {\n        \"amount\": 60,\n        \"currency\": \"USD\"\n      }\n    },\n    \"capabilities\": {\n      \"hold\": true,\n      \"void\": true,\n      \"partialCancel\": true\n    }\n  }\n}"
+            },
+            {
+              "name": "Price changed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Confirms the price before booking. A changed total must be accepted by the agent.\n\nRelated NDC message: OfferPrice",
+                "url": {
+                  "raw": "{{baseUrl}}/v1/offers/{{offerId}}/price",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "offers",
+                    "{{offerId}}",
+                    "price"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"passengers\": [\n    {\n      \"id\": \"PAX1\",\n      \"type\": \"ADT\"\n    },\n    {\n      \"id\": \"PAX2\",\n      \"type\": \"ADT\"\n    },\n    {\n      \"id\": \"PAX3\",\n      \"type\": \"CHD\"\n    }\n  ],\n  \"previousTotal\": {\n    \"amount\": 450,\n    \"currency\": \"USD\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"priceChanged\": true,\n  \"previousTotal\": {\n    \"amount\": 450,\n    \"currency\": \"USD\"\n  },\n  \"difference\": {\n    \"amount\": 35,\n    \"currency\": \"USD\"\n  },\n  \"offer\": {\n    \"offerId\": \"OFFER-DEMO-1\",\n    \"supplier\": \"DEMO_AIR\",\n    \"total\": {\n      \"amount\": 485,\n      \"currency\": \"USD\"\n    },\n    \"expiresAt\": \"2030-01-01T10:20:00Z\",\n    \"segments\": [\n      {\n        \"id\": \"SEG1\",\n        \"marketingCarrier\": \"XX\",\n        \"flightNumber\": \"101\",\n        \"origin\": \"AAA\",\n        \"destination\": \"BBB\",\n        \"departure\": \"2030-03-10T09:00:00Z\",\n        \"arrival\": \"2030-03-10T12:30:00Z\"\n      }\n    ],\n    \"fareRules\": {\n      \"refundable\": false,\n      \"changeFee\": {\n        \"amount\": 40,\n        \"currency\": \"USD\"\n      },\n      \"cancelFee\": {\n        \"amount\": 60,\n        \"currency\": \"USD\"\n      }\n    },\n    \"capabilities\": {\n      \"hold\": true,\n      \"void\": true,\n      \"partialCancel\": true\n    }\n  }\n}"
+            },
+            {
+              "name": "Offer expired",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Confirms the price before booking. A changed total must be accepted by the agent.\n\nRelated NDC message: OfferPrice",
+                "url": {
+                  "raw": "{{baseUrl}}/v1/offers/{{offerId}}/price",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "offers",
+                    "{{offerId}}",
+                    "price"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"passengers\": [\n    {\n      \"id\": \"PAX1\",\n      \"type\": \"ADT\"\n    },\n    {\n      \"id\": \"PAX2\",\n      \"type\": \"ADT\"\n    },\n    {\n      \"id\": \"PAX3\",\n      \"type\": \"CHD\"\n    }\n  ],\n  \"previousTotal\": {\n    \"amount\": 450,\n    \"currency\": \"USD\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Gone",
+              "code": 410,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"OFFER_EXPIRED\",\n    \"message\": \"This offer is no longer available.\",\n    \"agentAction\": \"Search again with the same details.\",\n    \"retryable\": false,\n    \"correlationId\": \"demo-corr-001\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Book",
+      "item": [
+        {
+          "name": "Create order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Success status', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const body = pm.response.json();",
+                  "pm.test('Pending orders tell the agent what to do', () => { if (body.status === 'PENDING') pm.expect(body.nextAction).to.be.a('string'); });",
+                  "pm.collectionVariables.set('orderId', body.orderId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}"
+              }
+            ],
+            "description": "Needs an Idempotency-Key header. Repeating the call with the same key returns the same order instead of creating a second one.\n\nRelated NDC message: OrderCreate",
+            "url": {
+              "raw": "{{baseUrl}}/v1/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"offerId\": \"OFFER-DEMO-1\",\n  \"acceptedTotal\": {\n    \"amount\": 450,\n    \"currency\": \"USD\"\n  },\n  \"passengers\": [\n    {\n      \"id\": \"PAX1\",\n      \"type\": \"ADT\",\n      \"givenName\": \"TEST\",\n      \"surname\": \"PASSENGERONE\"\n    },\n    {\n      \"id\": \"PAX2\",\n      \"type\": \"ADT\",\n      \"givenName\": \"TEST\",\n      \"surname\": \"PASSENGERTWO\"\n    },\n    {\n      \"id\": \"PAX3\",\n      \"type\": \"CHD\",\n      \"givenName\": \"TEST\",\n      \"surname\": \"PASSENGERTHREE\"\n    }\n  ],\n  \"contact\": {\n    \"email\": \"agent@example.com\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Confirmed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  }
+                ],
+                "description": "Needs an Idempotency-Key header. Repeating the call with the same key returns the same order instead of creating a second one.\n\nRelated NDC message: OrderCreate",
+                "url": {
+                  "raw": "{{baseUrl}}/v1/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"offerId\": \"OFFER-DEMO-1\",\n  \"acceptedTotal\": {\n    \"amount\": 450,\n    \"currency\": \"USD\"\n  },\n  \"passengers\": [\n    {\n      \"id\": \"PAX1\",\n      \"type\": \"ADT\",\n      \"givenName\": \"TEST\",\n      \"surname\": \"PASSENGERONE\"\n    },\n    {\n      \"id\": \"PAX2\",\n      \"type\": \"ADT\",\n      \"givenName\": \"TEST\",\n      \"surname\": \"PASSENGERTWO\"\n    },\n    {\n      \"id\": \"PAX3\",\n      \"type\": \"CHD\",\n      \"givenName\": \"TEST\",\n      \"surname\": \"PASSENGERTHREE\"\n    }\n  ],\n  \"contact\": {\n    \"email\": \"agent@example.com\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"orderId\": \"ORDER-DEMO-1\",\n  \"airlineReference\": \"DEMO01\",\n  \"status\": \"CONFIRMED\",\n  \"total\": {\n    \"amount\": 450,\n    \"currency\": \"USD\"\n  },\n  \"passengers\": [\n    {\n      \"id\": \"PAX1\",\n      \"type\": \"ADT\"\n    },\n    {\n      \"id\": \"PAX2\",\n      \"type\": \"ADT\"\n    },\n    {\n      \"id\": \"PAX3\",\n      \"type\": \"CHD\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "Pending: airline did not respond",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  }
+                ],
+                "description": "Needs an Idempotency-Key header. Repeating the call with the same key returns the same order instead of creating a second one.\n\nRelated NDC message: OrderCreate",
+                "url": {
+                  "raw": "{{baseUrl}}/v1/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"offerId\": \"OFFER-DEMO-1\",\n  \"acceptedTotal\": {\n    \"amount\": 450,\n    \"currency\": \"USD\"\n  },\n  \"passengers\": [\n    {\n      \"id\": \"PAX1\",\n      \"type\": \"ADT\",\n      \"givenName\": \"TEST\",\n      \"surname\": \"PASSENGERONE\"\n    },\n    {\n      \"id\": \"PAX2\",\n      \"type\": \"ADT\",\n      \"givenName\": \"TEST\",\n      \"surname\": \"PASSENGERTWO\"\n    },\n    {\n      \"id\": \"PAX3\",\n      \"type\": \"CHD\",\n      \"givenName\": \"TEST\",\n      \"surname\": \"PASSENGERTHREE\"\n    }\n  ],\n  \"contact\": {\n    \"email\": \"agent@example.com\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Accepted",
+              "code": 202,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"orderId\": \"ORDER-DEMO-1\",\n  \"airlineReference\": null,\n  \"status\": \"PENDING\",\n  \"nextAction\": \"Check the order status. Do not book again.\"\n}"
+            },
+            {
+              "name": "Price changed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  }
+                ],
+                "description": "Needs an Idempotency-Key header. Repeating the call with the same key returns the same order instead of creating a second one.\n\nRelated NDC message: OrderCreate",
+                "url": {
+                  "raw": "{{baseUrl}}/v1/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"offerId\": \"OFFER-DEMO-1\",\n  \"acceptedTotal\": {\n    \"amount\": 450,\n    \"currency\": \"USD\"\n  },\n  \"passengers\": [\n    {\n      \"id\": \"PAX1\",\n      \"type\": \"ADT\",\n      \"givenName\": \"TEST\",\n      \"surname\": \"PASSENGERONE\"\n    },\n    {\n      \"id\": \"PAX2\",\n      \"type\": \"ADT\",\n      \"givenName\": \"TEST\",\n      \"surname\": \"PASSENGERTWO\"\n    },\n    {\n      \"id\": \"PAX3\",\n      \"type\": \"CHD\",\n      \"givenName\": \"TEST\",\n      \"surname\": \"PASSENGERTHREE\"\n    }\n  ],\n  \"contact\": {\n    \"email\": \"agent@example.com\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"PRICE_CHANGED\",\n    \"message\": \"The total is different from the one accepted.\",\n    \"agentAction\": \"Confirm the price again.\",\n    \"retryable\": false,\n    \"correlationId\": \"demo-corr-001\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Retrieve order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Success status', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const body = pm.response.json();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "The source of truth after a timeout.\n\nRelated NDC message: OrderRetrieve",
+            "url": {
+              "raw": "{{baseUrl}}/v1/orders/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "orders",
+                "{{orderId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Confirmed",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "The source of truth after a timeout.\n\nRelated NDC message: OrderRetrieve",
+                "url": {
+                  "raw": "{{baseUrl}}/v1/orders/{{orderId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "orders",
+                    "{{orderId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"orderId\": \"ORDER-DEMO-1\",\n  \"airlineReference\": \"DEMO01\",\n  \"status\": \"CONFIRMED\",\n  \"total\": {\n    \"amount\": 450,\n    \"currency\": \"USD\"\n  },\n  \"passengers\": [\n    {\n      \"id\": \"PAX1\",\n      \"type\": \"ADT\"\n    },\n    {\n      \"id\": \"PAX2\",\n      \"type\": \"ADT\"\n    },\n    {\n      \"id\": \"PAX3\",\n      \"type\": \"CHD\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "Still pending",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "The source of truth after a timeout.\n\nRelated NDC message: OrderRetrieve",
+                "url": {
+                  "raw": "{{baseUrl}}/v1/orders/{{orderId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "orders",
+                    "{{orderId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"orderId\": \"ORDER-DEMO-1\",\n  \"airlineReference\": null,\n  \"status\": \"PENDING\",\n  \"nextAction\": \"Check again later.\"\n}"
+            },
+            {
+              "name": "Not found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "The source of truth after a timeout.\n\nRelated NDC message: OrderRetrieve",
+                "url": {
+                  "raw": "{{baseUrl}}/v1/orders/{{orderId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "orders",
+                    "{{orderId}}"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"ORDER_NOT_FOUND\",\n    \"message\": \"No order has this ID.\",\n    \"agentAction\": \"Check the ID.\",\n    \"retryable\": false,\n    \"correlationId\": \"demo-corr-001\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Service",
+      "item": [
+        {
+          "name": "Get cancellation quote",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Success status', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const body = pm.response.json();",
+                  "pm.test('Refund equals paid minus penalty', () => pm.expect(body.refund.amount).to.equal(body.paid.amount - body.penalty.amount));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Shows penalty and refund before anything is cancelled.\n\nRelated NDC message: OrderReshop",
+            "url": {
+              "raw": "{{baseUrl}}/v1/orders/{{orderId}}/cancellation-quote",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "cancellation-quote"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"passengerIds\": [\n    \"PAX3\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Quote",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Shows penalty and refund before anything is cancelled.\n\nRelated NDC message: OrderReshop",
+                "url": {
+                  "raw": "{{baseUrl}}/v1/orders/{{orderId}}/cancellation-quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "orders",
+                    "{{orderId}}",
+                    "cancellation-quote"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"passengerIds\": [\n    \"PAX3\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"quoteId\": \"QUOTE-DEMO-1\",\n  \"passengerIds\": [\n    \"PAX3\"\n  ],\n  \"paid\": {\n    \"amount\": 150,\n    \"currency\": \"USD\"\n  },\n  \"penalty\": {\n    \"amount\": 60,\n    \"currency\": \"USD\"\n  },\n  \"refund\": {\n    \"amount\": 90,\n    \"currency\": \"USD\"\n  },\n  \"expiresAt\": \"2030-01-01T11:00:00Z\"\n}"
+            },
+            {
+              "name": "Partial cancellation not supported",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Shows penalty and refund before anything is cancelled.\n\nRelated NDC message: OrderReshop",
+                "url": {
+                  "raw": "{{baseUrl}}/v1/orders/{{orderId}}/cancellation-quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "orders",
+                    "{{orderId}}",
+                    "cancellation-quote"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"passengerIds\": [\n    \"PAX3\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"PARTIAL_CANCEL_NOT_SUPPORTED\",\n    \"message\": \"This airline only cancels the full order.\",\n    \"agentAction\": \"Cancel all passengers, or contact the airline.\",\n    \"retryable\": false,\n    \"correlationId\": \"demo-corr-001\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Cancel passengers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Success status', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const body = pm.response.json();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Cancels only the passengers in the accepted quote.\n\nRelated NDC message: OrderCancel / OrderChange",
+            "url": {
+              "raw": "{{baseUrl}}/v1/orders/{{orderId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "cancel"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quoteId\": \"QUOTE-DEMO-1\",\n  \"passengerIds\": [\n    \"PAX3\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Partly cancelled",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Cancels only the passengers in the accepted quote.\n\nRelated NDC message: OrderCancel / OrderChange",
+                "url": {
+                  "raw": "{{baseUrl}}/v1/orders/{{orderId}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "orders",
+                    "{{orderId}}",
+                    "cancel"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"quoteId\": \"QUOTE-DEMO-1\",\n  \"passengerIds\": [\n    \"PAX3\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"orderId\": \"ORDER-DEMO-1\",\n  \"airlineReference\": \"DEMO01\",\n  \"status\": \"PARTLY_CANCELLED\",\n  \"cancelledPassengerIds\": [\n    \"PAX3\"\n  ],\n  \"refund\": {\n    \"amount\": 90,\n    \"currency\": \"USD\"\n  }\n}"
+            },
+            {
+              "name": "Quote expired",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Cancels only the passengers in the accepted quote.\n\nRelated NDC message: OrderCancel / OrderChange",
+                "url": {
+                  "raw": "{{baseUrl}}/v1/orders/{{orderId}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "orders",
+                    "{{orderId}}",
+                    "cancel"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"quoteId\": \"QUOTE-DEMO-1\",\n  \"passengerIds\": [\n    \"PAX3\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Gone",
+              "code": 410,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"QUOTE_EXPIRED\",\n    \"message\": \"This refund quote has expired.\",\n    \"agentAction\": \"Request a new quote.\",\n    \"retryable\": false,\n    \"correlationId\": \"demo-corr-001\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Void order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Success status', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const body = pm.response.json();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Full reversal inside the airline's allowed window.\n\nRelated NDC message: Supplier-specific",
+            "url": {
+              "raw": "{{baseUrl}}/v1/orders/{{orderId}}/void",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "void"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"CUSTOMER_REQUEST\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Voided",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Full reversal inside the airline's allowed window.\n\nRelated NDC message: Supplier-specific",
+                "url": {
+                  "raw": "{{baseUrl}}/v1/orders/{{orderId}}/void",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "orders",
+                    "{{orderId}}",
+                    "void"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"CUSTOMER_REQUEST\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"orderId\": \"ORDER-DEMO-1\",\n  \"airlineReference\": \"DEMO01\",\n  \"status\": \"VOIDED\",\n  \"refund\": {\n    \"amount\": 450,\n    \"currency\": \"USD\"\n  }\n}"
+            },
+            {
+              "name": "Void window passed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Full reversal inside the airline's allowed window.\n\nRelated NDC message: Supplier-specific",
+                "url": {
+                  "raw": "{{baseUrl}}/v1/orders/{{orderId}}/void",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "orders",
+                    "{{orderId}}",
+                    "void"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"CUSTOMER_REQUEST\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"VOID_WINDOW_CLOSED\",\n    \"message\": \"The void window has passed.\",\n    \"agentAction\": \"Request a cancellation quote instead.\",\n    \"retryable\": false,\n    \"correlationId\": \"demo-corr-001\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

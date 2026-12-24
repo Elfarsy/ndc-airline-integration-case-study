@@ -1,0 +1,14 @@
+Domain,Epic,Feature,Story,Supplier scope,Priority
+Shopping,Flight search,One-way and return search,Search by route and date,All,Must
+Shopping,Flight search,One-way and return search,Show offer expiry time,All,Should
+Shopping,Fare rules,View fare rules,Show change and refund conditions before booking,All,Must
+Booking,Order creation,Price confirmation,Confirm price before booking,All,Must
+Booking,Order creation,Price confirmation,Show old and new price when total changes,All,Must
+Booking,Order creation,Timeout handling,Mark order as pending when airline does not respond,All,Must
+Booking,Order creation,Hold,Hold an order without payment,Where supported,Should
+Servicing,Cancellation,Full cancellation,Cancel all passengers,All,Must
+Servicing,Cancellation,Partial cancellation,Cancel one passenger,Where supported,Should
+Servicing,Void,Void order,Void within the allowed window,Where supported,Must
+Servicing,Ancillaries,Baggage,Add a bag after booking,Where supported,Could
+Administration,Supplier setup,Credentials,Update and test supplier credentials,All,Must
+Administration,Supplier setup,Capabilities,Maintain supplier capability matrix,All,Must
